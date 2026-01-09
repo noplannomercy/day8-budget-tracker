@@ -63,58 +63,46 @@
 
 ---
 
-## Phase 2: Server Actions (15 min)
+## Phase 2: Server Actions (15 min) ✅ COMPLETED
 
 ### 2.1 Type Definitions
-- [ ] Create `lib/types/transaction.ts`:
-  - [ ] `TransactionType = 'income' | 'expense'`
-  - [ ] `DateRange = 'this-month' | 'last-month' | 'last-3-months' | 'custom'`
-  - [ ] `FilterState` (dateRange, startDate, endDate, type, categories)
-  - [ ] `MonthlySummary` (income, expense, net, avgDailySpending, topCategory)
-  - [ ] `CategoryStat` (category, amount, percentage, count)
-  - [ ] **ActionResult 타입 추가** (Server Action 반환용):
-  ```typescript
-  export type ActionResult<T> =
-    | { success: true; data: T }
-    | { success: false; error: string }
-  ```
+- [x] Create `lib/types/transaction.ts`:
+  - [x] `TransactionType`, `DateRange`, `FilterState`, `MonthlySummary`, `CategoryStat`
+  - [x] `ActionResult<T>` for error handling
 
 ### 2.2 Category Constants
-- [ ] Create `lib/constants.ts`:
-  - [ ] `INCOME_CATEGORIES`: ['급여', '사이드프로젝트', '투자수익', '기타']
-  - [ ] `EXPENSE_CATEGORIES`: ['식비', '교통비', '주거비', '쇼핑', '건강/의료', '교육', '오락', '기타']
-  - [ ] `CATEGORY_ICONS` map (emoji for each category)
+- [x] Create `lib/constants.ts`:
+  - [x] `INCOME_CATEGORIES`: 4 categories
+  - [x] `EXPENSE_CATEGORIES`: 8 categories
+  - [x] `CATEGORY_ICONS` map with emojis
 
 ### 2.3 Transaction Actions
-- [ ] Create `app/actions/transactions.ts`:
-  - [ ] **Mutations with `'use server'`:**
-    - [ ] `createTransaction(data)` - validate, insert, revalidatePath, return `ActionResult`
-    - [ ] `updateTransaction(id, data)` - validate, update, revalidatePath
-    - [ ] `deleteTransaction(id)` - delete, revalidatePath
-  - [ ] **Query functions (NO 'use server'):**
-    - [ ] `getTransactions(filters)` - Server Component에서 직접 호출
-  - [ ] **Validation 체크:**
-    - [ ] amount > 0 (parseFloat 후 검증)
-    - [ ] date <= today (미래 날짜 방지)
-    - [ ] category in CATEGORIES (상수 검증)
+- [x] Create `app/actions/transactions.ts`:
+  - [x] `createTransaction()` - validate, insert, revalidatePath
+  - [x] `updateTransaction()` - validate, update, revalidatePath
+  - [x] `deleteTransaction()` - delete, revalidatePath
+  - [x] `getTransactions()` - query with filters
+  - [x] `getTransactionById()` - single transaction query
+  - [x] Validation: amount > 0, date <= today, category in list
 
 ### 2.4 Stats Actions
-- [ ] Create `app/actions/stats.ts` with `'use server'`:
-  - [ ] `getMonthlySummary(year: number, month: number)` - SUM grouped by type
-  - [ ] `getCategoryBreakdown(startDate: Date, endDate: Date)` - GROUP BY category
-  - [ ] `getMonthlyTrend(months: number)` - GROUP BY year/month
+- [x] Create `app/actions/stats.ts`:
+  - [x] `getMonthlySummary(year, month)` - income, expense, net, avgDailySpending, topCategory
+  - [x] `getCategoryBreakdown(startDate, endDate)` - category stats with percentages
+  - [x] `getMonthlyTrend(months)` - monthly income/expense for charts
 
 ### 2.5 Utility Functions
-- [ ] Update `lib/utils.ts`:
-  - [ ] `formatCurrency(amount: number)` using `Intl.NumberFormat`
-  - [ ] `formatDate(date: Date)` for display
-  - [ ] `getDateRange(range: DateRange)` returns { startDate, endDate }
+- [x] Update `lib/utils.ts`:
+  - [x] `formatCurrency()` - Korean Won format (₩)
+  - [x] `formatDate()` - Korean date format
+  - [x] `formatDateShort()` - YYYY-MM-DD format
+  - [x] `getDateRange()` - preset date ranges
 
 ### Test: Phase 2 Verification
-- [ ] Insert test transaction via Drizzle Studio
-- [ ] Call `getTransactions({})` - returns data
-- [ ] Call `getMonthlySummary()` - returns correct totals
-- [ ] No TypeScript errors in action files
+- [x] `getTransactions()` returns 5 transactions
+- [x] `getMonthlySummary(2026, 1)` → income: ₩5,500,000, expense: ₩230,000
+- [x] `getCategoryBreakdown()` → 쇼핑 65%, 식비 22%, 교통비 13%
+- [x] No TypeScript errors
 
 ---
 
