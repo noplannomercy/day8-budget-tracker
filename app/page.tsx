@@ -1,10 +1,13 @@
 import { Suspense } from 'react'
 import { TransactionForm } from './components/transaction-form'
 import { TransactionList } from './components/transaction-list'
+import { StatsOverview } from './components/stats-overview'
+import { ChartsSection } from './components/charts-section'
 import { getDateRange } from '@/lib/utils'
 
 export default async function Home() {
   const { startDate, endDate } = getDateRange('this-month')
+  const now = new Date()
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -17,6 +20,20 @@ export default async function Home() {
           </div>
           <TransactionForm />
         </header>
+
+        {/* Stats Overview */}
+        <section className="mb-8">
+          <Suspense fallback={<StatsSkeleton />}>
+            <StatsOverview year={now.getFullYear()} month={now.getMonth() + 1} />
+          </Suspense>
+        </section>
+
+        {/* Charts */}
+        <section className="mb-8">
+          <Suspense fallback={<ChartsSkeleton />}>
+            <ChartsSection startDate={startDate} endDate={endDate} />
+          </Suspense>
+        </section>
 
         {/* Transaction List */}
         <section className="mt-8">
@@ -31,6 +48,25 @@ export default async function Home() {
           </Suspense>
         </section>
       </div>
+    </div>
+  )
+}
+
+function StatsSkeleton() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {[...Array(3)].map((_, i) => (
+        <div key={i} className="h-32 bg-gray-200 rounded-lg animate-pulse" />
+      ))}
+    </div>
+  )
+}
+
+function ChartsSkeleton() {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="h-[380px] bg-gray-200 rounded-lg animate-pulse" />
+      <div className="h-[380px] bg-gray-200 rounded-lg animate-pulse" />
     </div>
   )
 }
