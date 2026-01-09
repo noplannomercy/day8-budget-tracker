@@ -10,7 +10,8 @@ import {
 } from '@/components/ui/select'
 import { INCOME_CATEGORIES, EXPENSE_CATEGORIES, CATEGORY_ICONS } from '@/lib/constants'
 
-const ALL_CATEGORIES = [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES]
+// Remove duplicates (e.g., '기타' exists in both)
+const ALL_CATEGORIES = [...new Set([...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES])]
 
 export function CategoryFilter() {
   const router = useRouter()
