@@ -25,60 +25,41 @@
 
 ---
 
-## Phase 1: Database Setup (10 min)
+## Phase 1: Database Setup (10 min) ✅ COMPLETED
 
 ### 1.1 Docker & PostgreSQL
-- [ ] Start PostgreSQL container: `docker-compose -f docker/docker-compose.yml up -d`
-- [ ] Verify container running: `docker ps | grep budget-postgres`
-- [ ] Test connection: `docker exec -it budget-postgres psql -U budget -d budget_tracker -c '\l'`
+- [x] Start PostgreSQL container: `docker-compose -f docker/docker-compose.yml up -d`
+- [x] Verify container running: `docker ps | grep budget-tracker-db`
+- [x] Test connection: `docker exec budget-tracker-db psql -U budget -d budget_tracker -c '\conninfo'`
 
 ### 1.2 Drizzle Configuration
-- [ ] Create `drizzle.config.ts`:
-  ```typescript
-  import { defineConfig } from 'drizzle-kit'
-  export default defineConfig({
-    schema: './lib/db/schema.ts',
-    out: './drizzle/migrations',
-    dialect: 'postgresql',
-    dbCredentials: { url: process.env.DATABASE_URL! },
-  })
-  ```
-- [ ] Verify `.env` has `DATABASE_URL=postgresql://budget:budget123@localhost:5432/budget_tracker`
+- [x] Create `drizzle.config.ts`
+- [x] Verify `.env` has `DATABASE_URL=postgresql://budget:budget123@localhost:5432/budget_tracker`
 
 ### 1.3 Database Schema
-- [ ] Create `lib/db/schema.ts`:
-  - [ ] Define `transactionTypeEnum` (income, expense)
-  - [ ] Define `transactions` table (id, type, amount, category, description, date, createdAt)
-  - [ ] **Add indexes** using `index()` on date, type, category
-  - [ ] Export `Transaction` and `NewTransaction` types using `$inferSelect` / `$inferInsert`
-  ```typescript
-  // 인덱스 포함 예시
-  import { pgTable, index } from 'drizzle-orm/pg-core'
-
-  export const transactions = pgTable('transactions', {
-    // ... columns
-  }, (table) => [
-    index('idx_transactions_date').on(table.date),
-    index('idx_transactions_type').on(table.type),
-  ])
-  ```
+- [x] Create `lib/db/schema.ts`:
+  - [x] Define `transactionTypeEnum` (income, expense)
+  - [x] Define `transactions` table (id, type, amount, category, description, date, createdAt)
+  - [x] **Add indexes** using `index()` on date, type, category
+  - [x] Export `Transaction` and `NewTransaction` types using `$inferSelect` / `$inferInsert`
 
 ### 1.4 Drizzle Client
-- [ ] Create `lib/db/index.ts`:
-  - [ ] Import `drizzle` from `drizzle-orm/postgres-js`
-  - [ ] Import `postgres` from `postgres`
-  - [ ] Initialize and export `db` client
+- [x] Create `lib/db/index.ts`:
+  - [x] Import `drizzle` from `drizzle-orm/postgres-js`
+  - [x] Import `postgres` from `postgres`
+  - [x] Initialize and export `db` client (pool: 10)
 
 ### 1.5 Run Migrations
-- [ ] Generate migration: `npx drizzle-kit generate`
-- [ ] Apply migration: `npx drizzle-kit push`
-- [ ] Verify in Drizzle Studio: `npx drizzle-kit studio`
+- [x] Generate migration: `npx drizzle-kit generate` → `0000_dizzy_gamma_corps.sql`
+- [x] Apply migration: `npx drizzle-kit push`
+- [x] Verify in Drizzle Studio: https://local.drizzle.studio
 
 ### Test: Phase 1 Verification
-- [ ] Drizzle Studio opens at `http://localhost:4983`
-- [ ] `transactions` table visible with correct columns
-- [ ] `transaction_type` enum shows income/expense values
-- [ ] No TypeScript errors in schema files
+- [x] Drizzle Studio opens and shows data
+- [x] `transactions` table visible with 7 columns
+- [x] `transaction_type` enum shows income/expense values
+- [x] 3 indexes created (date, type, category)
+- [x] Test data inserted and verified (5 rows)
 
 ---
 
