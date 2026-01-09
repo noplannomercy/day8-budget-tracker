@@ -1,69 +1,85 @@
 # Budget Tracker
 
+개인 수입/지출 관리 웹 애플리케이션
+
 ## Tech Stack
-- Next.js 14 (App Router) + TypeScript (strict)
-- PostgreSQL 16 (Docker) + Drizzle ORM
-- shadcn/ui + Tailwind CSS + Recharts
+
+- **Framework:** Next.js 16 (App Router) + TypeScript
+- **Database:** PostgreSQL 16 (Docker) + Drizzle ORM
+- **UI:** shadcn/ui + Tailwind CSS + Recharts
 
 ## Commands
-- Dev: `npm run dev`
-- DB migrate: `npx drizzle-kit generate && npx drizzle-kit push`
-- Drizzle Studio: `npx drizzle-kit studio`
-- Docker: `docker-compose -f docker/docker-compose.yml up -d`
 
-## Development Workflow
-CRITICAL: Follow phase-based workflow
-1. Complete each phase fully before moving on
-2. Test manually in browser + verify data in Drizzle Studio
-3. Commit after each phase
-4. Reference docs/PRD.md for requirements
+```bash
+# Development
+npm run dev
 
-## Next.js Rules
-IMPORTANT:
-- Server Components by default (no directive needed)
-- Add `'use client'` only for interactivity (forms, charts, event handlers)
-- Add `'use server'` for all Server Actions
-- NEVER query database in Client Components
+# Build
+npm run build
 
-## Drizzle Rules
-YOU MUST:
-- Define schema in `lib/db/schema.ts`
-- Run migrations before writing feature code
-- Use `$inferSelect` / `$inferInsert` for types
-- Verify data with Drizzle Studio after mutations
+# Database
+docker-compose -f docker/docker-compose.yml up -d  # Start PostgreSQL
+npx drizzle-kit generate                           # Generate migrations
+npx drizzle-kit push                               # Apply migrations
+npx drizzle-kit studio                             # Open Drizzle Studio
+```
 
-NEVER:
-- Query DB in Client Components
-- Skip migrations after schema changes
-- Use raw SQL strings (use Drizzle query builder)
+## Project Structure
 
-## TypeScript Rules
-- strict mode enabled in tsconfig.json
-- NEVER use `any` type
-- Define types in `lib/types/`
-- Use Drizzle's inferred types for DB operations
+```
+app/
+├── actions/
+│   ├── transactions.ts    # CRUD actions
+│   └── stats.ts           # Statistics actions
+├── components/
+│   ├── transaction-form.tsx
+│   ├── transaction-list.tsx
+│   ├── transaction-item.tsx
+│   ├── stats-overview.tsx
+│   ├── category-chart.tsx
+│   ├── monthly-trend-chart.tsx
+│   ├── charts-section.tsx
+│   ├── filter-bar.tsx
+│   ├── date-filter.tsx
+│   ├── type-filter.tsx
+│   └── category-filter.tsx
+├── layout.tsx
+└── page.tsx
 
-## Testing Requirements
-ALWAYS:
-- Manual test all CRUD operations in browser
-- Verify data integrity in Drizzle Studio
-- Test filters (date range, type, category)
-- Test charts with real data
+lib/
+├── db/
+│   ├── index.ts           # Drizzle client
+│   └── schema.ts          # DB schema
+├── types/
+│   └── transaction.ts     # Type definitions
+├── constants.ts           # Categories
+└── utils.ts               # Formatters
 
-## Critical Rules
-**IMPORTANT:**
-- Server Actions MUST have `'use server'`
-- Amount MUST be positive (validate on server)
-- Date MUST not be in the future
-- Category MUST be from predefined list (see `lib/constants.ts`)
+components/ui/             # shadcn/ui components
+```
 
-**YOU MUST:**
-- Validate all inputs on server side
-- Call `revalidatePath('/')` after mutations
-- Format currency with `Intl.NumberFormat`
-- Handle empty states (no transactions)
+## Key Files
 
-**NEVER:**
-- Hardcode category lists (use constants)
-- Skip input validation
-- Forget error handling for DB operations
+| File | Description |
+|------|-------------|
+| `lib/db/schema.ts` | Drizzle schema (transactions table) |
+| `lib/constants.ts` | Income/Expense categories |
+| `app/actions/transactions.ts` | CRUD Server Actions |
+| `app/actions/stats.ts` | Statistics queries |
+
+## Development Rules
+
+### Server/Client Components
+- Server Components: default (no directive)
+- Client Components: `'use client'` for interactivity
+- Server Actions: `'use server'` required
+
+### Database
+- Always run migrations after schema changes
+- Use Drizzle Studio to verify data
+- Never query DB in Client Components
+
+### Validation
+- Amount must be positive
+- Date cannot be future
+- Category must be from predefined list
