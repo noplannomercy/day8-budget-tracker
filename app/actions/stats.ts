@@ -1,17 +1,22 @@
+'use server'
+
 import { db } from '@/lib/db'
 import { transactions } from '@/lib/db/schema'
 import { eq, and, gte, lte, sql } from 'drizzle-orm'
 import type { MonthlySummary, CategoryStat } from '@/lib/types/transaction'
 
-// Get monthly summary (income, expense, net, avgDailySpending)
+// Get summary for a date range (income, expense, net, avgDailySpending)
 export async function getMonthlySummary(
-  year: number,
-  month: number
+  startDate: Date,
+  endDate: Date
 ): Promise<MonthlySummary> {
   try {
-    const startDate = new Date(year, month - 1, 1)
-    const endDate = new Date(year, month, 0, 23, 59, 59)
-    const daysInMonth = new Date(year, month, 0).getDate()
+    const diffTime = Math.abs(endDate.getTime() - startDate.getTime())
+    const totalDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1
+    const now = new Date()
+    const elapsedDays = endDate > now
+      ? Math.ceil(Math.abs(now.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1
+      : totalDays
 
     const results = await db
       .select({
@@ -56,7 +61,7 @@ export async function getMonthlySummary(
       income,
       expense,
       net: income - expense,
-      avgDailySpending: expense / daysInMonth,
+      avgDailySpending: elapsedDays > 0 ? expense / elapsedDays : 0,
       topCategory: topCategoryResult[0]?.category,
     }
   } catch (e) {
@@ -126,7 +131,7 @@ export async function getMonthlyTrend(
         total: sql<string>`SUM(${transactions.amount})`,
       })
       .from(transactions)
-      .where(gte(transactions.date, startDate))
+      .where(and(gte(transactions.date, startDate), lte(transactions.date, endDate)))
       .groupBy(
         sql`EXTRACT(YEAR FROM ${transactions.date})`,
         sql`EXTRACT(MONTH FROM ${transactions.date})`,

@@ -19,7 +19,13 @@ export default async function Home({ searchParams }: PageProps) {
   const params = await searchParams
   const dateRange = params.range || 'this-month'
   const { startDate, endDate } = getDateRange(dateRange)
-  const now = new Date()
+
+  const dateLabels: Record<string, string> = {
+    'this-month': '이번 달',
+    'last-month': '지난 달',
+    'last-3-months': '최근 3개월',
+  }
+  const dateLabel = dateLabels[dateRange] || '이번 달'
 
   // Build filter state from URL params
   const filters = {
@@ -44,7 +50,7 @@ export default async function Home({ searchParams }: PageProps) {
         {/* Stats Overview */}
         <section className="mb-8">
           <Suspense fallback={<StatsSkeleton />}>
-            <StatsOverview year={now.getFullYear()} month={now.getMonth() + 1} />
+            <StatsOverview startDate={startDate} endDate={endDate} label={dateLabel} />
           </Suspense>
         </section>
 
