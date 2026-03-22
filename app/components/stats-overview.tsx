@@ -3,12 +3,13 @@ import { getMonthlySummary } from '@/app/actions/stats'
 import { formatCurrency } from '@/lib/utils'
 
 interface StatsOverviewProps {
-  year: number
-  month: number
+  startDate: Date
+  endDate: Date
+  label: string
 }
 
-export async function StatsOverview({ year, month }: StatsOverviewProps) {
-  const summary = await getMonthlySummary(year, month)
+export async function StatsOverview({ startDate, endDate, label }: StatsOverviewProps) {
+  const summary = await getMonthlySummary(startDate, endDate)
 
   const stats = [
     {
@@ -50,7 +51,7 @@ export async function StatsOverview({ year, month }: StatsOverviewProps) {
               {formatCurrency(stat.value)}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              이번 달
+              {label}
             </p>
           </CardContent>
         </Card>

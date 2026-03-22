@@ -19,7 +19,9 @@ function validateTransaction(data: {
     return 'Amount must be a positive number'
   }
 
-  if (data.date > new Date()) {
+  const today = new Date()
+  today.setHours(23, 59, 59, 999)
+  if (data.date > today) {
     return 'Date cannot be in the future'
   }
 

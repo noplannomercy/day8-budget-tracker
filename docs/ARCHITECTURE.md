@@ -2,7 +2,7 @@
 
 ## System Overview
 
-The Budget Tracker is built using **Next.js 14 App Router** architecture, leveraging React Server Components for optimal performance and user experience.
+The Budget Tracker is built using **Next.js 16 App Router** architecture, leveraging React Server Components for optimal performance and user experience.
 
 ### Core Architecture Principles
 
@@ -52,7 +52,11 @@ day8-budget-tracker/
 │   │   ├── stats-overview.tsx      # Server - Summary cards (income/expense/balance)
 │   │   ├── category-chart.tsx      # Client - Pie chart for expense breakdown
 │   │   ├── monthly-trend-chart.tsx # Client - Bar chart for monthly trends
-│   │   └── date-filter.tsx         # Client - Date range selector
+│   │   ├── charts-section.tsx     # Server - Parallel chart data fetching
+│   │   ├── filter-bar.tsx         # Client - Filter container with Suspense
+│   │   ├── date-filter.tsx        # Client - Date range selector
+│   │   ├── type-filter.tsx        # Client - Income/Expense type filter
+│   │   └── category-filter.tsx    # Client - Category dropdown filter
 │   │
 │   ├── layout.tsx                  # Root layout with metadata
 │   ├── page.tsx                    # Dashboard page (composes all components)
@@ -136,7 +140,7 @@ graph TD
 | Component | Type | Purpose | Key Features |
 |-----------|------|---------|--------------|
 | **page.tsx** | Server | Dashboard root | Composes all components, handles URL params |
-| **StatsOverview** | Server | Display summary cards | Fetches monthly summary (income/expense/balance) |
+| **StatsOverview** | Server | Display summary cards | Fetches date-range summary (income/expense/balance), responds to filter |
 | **CategoryChart** | Client | Pie chart visualization | Recharts integration, category breakdown |
 | **MonthlyTrendChart** | Client | Bar chart visualization | Income vs expense trends over months |
 | **DateFilter** | Client | Filter UI controls | Date range selector, type/category filters |
@@ -327,7 +331,7 @@ CREATE INDEX idx_transactions_category ON transactions(category);
 
 ## Tech Stack Details
 
-### Next.js 14 App Router Features
+### Next.js 16 App Router Features
 
 | Feature | Usage | Purpose |
 |---------|-------|---------|
@@ -508,14 +512,11 @@ const handleDelete = async (id: string) => {
 ```typescript
 // app/actions/stats.ts
 'use server'
-export async function getMonthlySummary(year: number, month: number) {
-  const startDate = new Date(year, month - 1, 1)
-  const endDate = new Date(year, month, 0)
-
+export async function getMonthlySummary(startDate: Date, endDate: Date) {
   const results = await db
     .select({
       type: transactions.type,
-      total: sql<number>`SUM(${transactions.amount})::numeric`,
+      total: sql<string>`COALESCE(SUM(${transactions.amount}), 0)`,
     })
     .from(transactions)
     .where(
@@ -526,15 +527,10 @@ export async function getMonthlySummary(year: number, month: number) {
     )
     .groupBy(transactions.type)
 
-  const income = results.find(r => r.type === 'income')?.total || 0
-  const expense = results.find(r => r.type === 'expense')?.total || 0
-
-  return {
-    income,
-    expense,
-    net: income - expense,
-    avgDailySpending: expense / new Date(year, month, 0).getDate(),
-  }
+  const income = parseFloat(results.find(r => r.type === 'income')?.total || '0')
+  const expense = parseFloat(results.find(r => r.type === 'expense')?.total || '0')
+  // Uses elapsed days for current period, total days for past periods
+  return { income, expense, net: income - expense, avgDailySpending }
 }
 ```
 
@@ -646,4 +642,4 @@ The Budget Tracker architecture prioritizes:
 4. **Maintainability**: Clear separation of Server/Client concerns
 5. **User Experience**: Optimistic updates, automatic revalidation
 
-This architecture leverages Next.js 14's cutting-edge features while maintaining simplicity and performance.
+This architecture leverages Next.js 16's cutting-edge features while maintaining simplicity and performance.
