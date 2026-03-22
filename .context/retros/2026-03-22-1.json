@@ -1,0 +1,41 @@
+{
+  "date": "2026-03-22",
+  "window": "all-time",
+  "metrics": {
+    "commits": 16,
+    "contributors": 1,
+    "prs_merged": 0,
+    "insertions": 15096,
+    "deletions": 880,
+    "net_loc": 14216,
+    "test_loc": 0,
+    "test_ratio": 0,
+    "active_days": 2,
+    "sessions": 2,
+    "deep_sessions": 1,
+    "avg_session_minutes": 79,
+    "loc_per_session_hour": 5800,
+    "feat_pct": 0.31,
+    "fix_pct": 0.25,
+    "peak_hour": 11,
+    "ai_assisted_commits": 1
+  },
+  "authors": {
+    "vavagirls": {
+      "commits": 16,
+      "insertions": 15096,
+      "deletions": 880,
+      "test_ratio": 0,
+      "top_area": "app/components/"
+    }
+  },
+  "version_range": ["0.0.0", "0.0.0"],
+  "streak_days": 1,
+  "tweetable": "Budget Tracker: 16 commits (1 contributor), 15k LOC, 0% tests, 1 PR, peak: 11am | Streak: 1d",
+  "test_health": {
+    "total_test_files": 0,
+    "tests_added_this_period": 0,
+    "regression_test_commits": 0,
+    "test_files_changed": 0
+  }
+}
