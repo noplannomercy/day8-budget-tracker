@@ -224,14 +224,12 @@ export async function getTransactions(filters: FilterState) {
 ```typescript
 import { sql } from 'drizzle-orm'
 
-export async function getMonthlySummary(year: number, month: number) {
-  const startDate = new Date(year, month - 1, 1)
-  const endDate = new Date(year, month, 0, 23, 59, 59)
-
+export async function getMonthlySummary(startDate: Date, endDate: Date) {
+  // Accepts arbitrary date range (responds to filter selection)
   const results = await db
     .select({
       type: transactions.type,
-      total: sql<string>`SUM(${transactions.amount})`,
+      total: sql<string>`COALESCE(SUM(${transactions.amount}), 0)`,
     })
     .from(transactions)
     .where(
@@ -244,14 +242,8 @@ export async function getMonthlySummary(year: number, month: number) {
 
   const income = parseFloat(results.find(r => r.type === 'income')?.total || '0')
   const expense = parseFloat(results.find(r => r.type === 'expense')?.total || '0')
-  const daysInMonth = new Date(year, month, 0).getDate()
-
-  return {
-    income,
-    expense,
-    net: income - expense,
-    avgDailySpending: expense / daysInMonth,
-  }
+  // Uses elapsed days (not full month) for accurate daily average
+  return { income, expense, net: income - expense, avgDailySpending }
 }
 ```
 
@@ -304,7 +296,7 @@ export async function getMonthlyTrend(months: number = 6) {
       total: sql<string>`SUM(${transactions.amount})`,
     })
     .from(transactions)
-    .where(gte(transactions.date, startDate))
+    .where(and(gte(transactions.date, startDate), lte(transactions.date, endDate)))
     .groupBy(
       sql`EXTRACT(YEAR FROM ${transactions.date})`,
       sql`EXTRACT(MONTH FROM ${transactions.date})`,
