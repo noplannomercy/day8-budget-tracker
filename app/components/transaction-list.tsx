@@ -26,8 +26,8 @@ export async function TransactionList({ filters }: TransactionListProps) {
   }
 
   return (
-    <div className="rounded-md border">
-      <Table>
+    <div className="rounded-md border overflow-x-auto">
+      <Table className="min-w-[600px]">
         <TableHeader>
           <TableRow>
             <TableHead className="w-[100px]">날짜</TableHead>

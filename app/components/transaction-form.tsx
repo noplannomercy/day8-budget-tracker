@@ -39,7 +39,9 @@ export function TransactionForm({ transaction, onClose, trigger }: TransactionFo
 
   // Form state
   const [type, setType] = useState<TransactionType>(transaction?.type ?? 'expense')
-  const [amount, setAmount] = useState(transaction?.amount ?? '')
+  const [amount, setAmount] = useState(
+    transaction?.amount ? String(Math.round(parseFloat(String(transaction.amount)))) : ''
+  )
   const [category, setCategory] = useState(transaction?.category ?? '')
   const [description, setDescription] = useState(transaction?.description ?? '')
   const [date, setDate] = useState<Date>(transaction?.date ?? new Date())
